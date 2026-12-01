@@ -46,7 +46,6 @@ class QueuedJobsWorkTask extends BuildTask
      */
     protected static string $commandName = 'QueuedJobsWorkTask';
 
-    // public const DESCRIPTION = 'Run a long-lived queue worker (Laravel queue:work style). CLI only.';  // old: resident mode, removed in 1.7.0
     public const DESCRIPTION = 'Run the due jobs of a queue in series, then exit (started by bin/qje-drain.sh). CLI only.';
 
     public const SS6_COMMAND = 'queuedjobs:work';
@@ -78,12 +77,6 @@ class QueuedJobsWorkTask extends BuildTask
         # old: up to 1.6.0 the stop-when-empty flag was parsed here. Since 1.7.0 stopping when empty is
         # the only behaviour; `stop-when-empty=1` (as bin/qje-drain.sh passes it) is not in DEFAULTS, so
         # it is simply not read, and a bare flag lands in `args`, which is not read either.
-        // # cli-script only parses arguments containing "=" into vars; a bare `stop-when-empty` or
-        // # `--stop-when-empty` lands in the `args` list instead (framework 5 CLIRequestBuilder)
-        // $flag = $options['stop-when-empty'];
-        // $bareArgs = array_map(fn ($arg) => ltrim((string) $arg, '-'), (array) $request->getVar('args'));
-        // $options['stop-when-empty'] = in_array('stop-when-empty', $bareArgs, true)
-        //     || ($flag !== null && $flag !== '0' && $flag !== 'false');
 
         # Straight to STDOUT: on Silverstripe 5 a task's echo is buffered into the response and
         # only appears when the task ends, which for a long drain means minutes or hours late

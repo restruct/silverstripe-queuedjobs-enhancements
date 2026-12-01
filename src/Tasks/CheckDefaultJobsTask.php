@@ -45,10 +45,6 @@ class CheckDefaultJobsTask extends BuildTask
 
     // Were declared as properties; a fatal "must be compatible" error on SS6, where BuildTask
     // types $title and makes $description a typed static (see CleanupBrokenJobsTask).
-//    protected $title = 'Check Default Jobs';
-//
-//    protected $description = 'Reports job classes declaring $is_default_job = true and whether they are queued. '
-//        . 'Creates nothing. Use yaml=1 to emit a defaultJobs config block.';
 
     /**
      * Shared by both majors' getDescription() (see the entry-point trait).

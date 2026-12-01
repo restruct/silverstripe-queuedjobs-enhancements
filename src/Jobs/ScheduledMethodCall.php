@@ -146,13 +146,6 @@ class ScheduledMethodCall extends AbstractQueuedJob
     // SS6 QueuedJobDescriptor.JobType is a validated Varchar: every queueJob() of this job threw
     // `ValidationException: Must be a string - fieldName: JobType` (measured on framework 6.2.11 /
     // queuedjobs 6.2.2; regression test ScheduledMethodCallTest::testJobTypeIsAStringSoSs6CanStoreIt).
-//    public function getJobType(): int
-//    {
-//        # Intentional divergence from admintweaks (`return $this->jobType;`): int cast + QUEUED
-//        # fallback for the typed signature. Equivalent — QueuedJob constants are numeric strings
-//        # ('1'/'2'/'3') and every consumer compares loosely (e.g. JobType == QueuedJob::IMMEDIATE).
-//        return (int) ($this->jobType ?: QueuedJob::QUEUED);
-//    }
 
     public function getJobType(): string
     {
@@ -216,12 +209,8 @@ class ScheduledMethodCall extends AbstractQueuedJob
             # the runner at ~400MB). Throwing is the documented failure signal: runJob() catches
             # Throwable, logs it against the descriptor and calls markJobAsBroken() (verified
             # QueuedJobService::runJob() L928-933, queuedjobs 5.3.3).
-            //            $this->jobStatus = QueuedJob::STATUS_BROKEN;
-            //            return;
             throw $e;
         }
-
-//        $this->addMessage('Called: ' . $this->getContextDescription());
 
         if ($this->currentStep >= $this->totalSteps) {
             $this->isComplete = true;
@@ -241,8 +230,4 @@ class ScheduledMethodCall extends AbstractQueuedJob
     # Removed for 1:1 admintweaks parity (1.2.2): the parent AbstractQueuedJob::randomSignature()
     # (md5(class . timestamp . mt_rand)) is what the admintweaks copy uses for ignoreIdentical.
     # Both are random-enough; keeping our own override was an undocumented divergence.
-    //    protected function randomSignature(): string
-    //    {
-    //        return '_' . substr(md5(uniqid('', true)), 0, 8);
-    //    }
 }

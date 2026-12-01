@@ -47,8 +47,6 @@ if (class_exists(PolyOutput::class)) {
                 # so they print literally on the CLI and are HTML-escaped by the browser task
                 # runner's HTML formatter
                 // old: OUTPUT_RAW also skips the HTML formatter, so markup reached the browser
-                // # OUTPUT_RAW: YAML and class names must not be read as console formatting tags
-                // $output->writeln($message, PolyOutput::OUTPUT_RAW);
                 $output->writeln(OutputFormatter::escape($message));
             }, (bool) $input->getOption('yaml'));
 
@@ -80,7 +78,6 @@ if (class_exists(PolyOutput::class)) {
             $html = $this->writesHtml();
             $this->check(function (string $message) use ($html): void {
                 // old: echoed as is, also in the browser
-                // echo $message . PHP_EOL;
                 echo ($html ? Convert::raw2xml($message) : $message) . PHP_EOL;
             }, (bool) ($request && $request->getVar('yaml')));
         }

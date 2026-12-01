@@ -153,9 +153,6 @@ class ImmediateJobRunner
      */
     protected static function resolveCliPhpBinary(): string
     {
-        // if (in_array(PHP_SAPI, ['cli', 'cli-server'], true) && PHP_BINARY) {
-        //     return PHP_BINARY;
-        // }
         # old: the SAPI checks lived here; moved to resolveCliPhpBinaryFor() so a test can hand in
         # the fpm-fcgi SAPI and php-fpm binary that a web request has
         return static::resolveCliPhpBinaryFor(PHP_SAPI, (string) PHP_BINARY);

@@ -72,13 +72,6 @@ class JobProgressController extends Controller
         # canView() itself (QueuedJobDescriptorPermissionExtension), so every caller of canView()
         # agrees. Not permitted answers like not found: a 403 told a caller the ID exists.
         // old: the RunAs fallback lived here, and a refusal was a distinguishable 403
-        // # Permission check — must be admin or the member who queued the job
-        // if (!$descriptor->canView($member)) {
-        //     # Fallback: allow if this member is the RunAs user
-        //     if ((int) $descriptor->RunAsID !== (int) $member->ID) {
-        //         return $this->jsonResponse(['error' => 'Not authorised'], 403);
-        //     }
-        // }
         if (!$descriptor->canView($member)) {
             return $this->jsonResponse(['error' => 'Job not found'], 404);
         }
@@ -97,7 +90,6 @@ class JobProgressController extends Controller
                 ? round(($stepsProcessed / $totalSteps) * 100)
                 : 0,
             // old: the last message for everyone, also a Broken job's exception text
-            // 'message' => $this->getLastMessageText($descriptor),
             'message' => $this->getMessageFor($descriptor, $member),
             'complete' => $isTerminal,
             'started' => $descriptor->JobStarted,

@@ -119,19 +119,12 @@ class QueueWorker
     public const DEFAULTS = [
         # comma list, highest priority first
         'queue' => 'immediate',
-        // # seconds to wait when every queue is empty
-        // 'sleep' => 1,  // old: the resident worker's polling interval, removed in 1.7.0
         # seconds; 0 = no limit
         'max-time' => 3600,
         # 0 = no limit
         'max-jobs' => 0,
         # null = the QueuedJobService memory_limit (or PHP's memory_limit when that is unset)
         'memory' => null,
-        // # run only this descriptor, then exit (used by ImmediateJobRunner's deprecated spawn helpers)
-        // 'job' => null,  // old: the --job mode of the per-job spawn, removed in 1.7.0
-        // # exit as soon as every queue is empty (Laravel's --stop-when-empty)
-        // 'stop-when-empty' => false,  // old: since 1.7.0 stopping when empty is the only behaviour;
-        // the entry points still accept the flag, because bin/qje-drain.sh passes it
         # seconds to keep looking for new jobs before exiting when the queue is empty.
         # null = the $linger config (default 2); 0 = exit at once
         'linger' => null,
@@ -213,11 +206,6 @@ class QueueWorker
         $this->startedAt = DBDatetime::now()->getTimestamp();
         $this->registerSignalHandlers();
 
-        // $this->output(sprintf(
-        //     'Worker started (pid %d) on queue(s) %s',
-        //     getmypid(),
-        //     implode(',', array_map([static::class, 'queueName'], $this->queues))
-        // ));  // old: before the requested mode
         $this->output(sprintf(
             'Worker started (pid %d) on %s',
             getmypid(),
@@ -233,7 +221,6 @@ class QueueWorker
             $reason = $this->stopReason();
             if ($reason !== null) {
                 $this->output(sprintf('Worker stopping after %d job(s): %s', $this->jobsRun, $reason));
-                // return 0;  // old: every stop was 0, so the drain wrapper could not tell an early stop
                 return $this->earlyStopExitCode();
             }
 
@@ -281,7 +268,6 @@ class QueueWorker
                     $this->jobsRun,
                     $descriptor->ID
                 ));
-                // return 0;  // old: the drain wrapper could not tell this from an empty queue
                 return $this->earlyStopExitCode();
             }
         }
@@ -302,8 +288,6 @@ class QueueWorker
         if ($this->signalReason !== null) {
             return 0;
         }
-        // if ($this->stopWhenEmpty && $this->jobsRun > 0) {  // old: a stop signal also returned EXIT_MORE_WORK
-        // if ($this->stopWhenEmpty && $this->jobsRun > 0) {  // old: the resident mode exited 0 at its limits
         if ($this->jobsRun > 0) {
             return static::EXIT_MORE_WORK;
         }

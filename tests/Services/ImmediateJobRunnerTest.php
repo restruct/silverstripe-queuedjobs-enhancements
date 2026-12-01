@@ -82,14 +82,11 @@ class ImmediateJobRunnerTest extends SapphireTest
 
         $this->assertNotNull($descriptor);
         $this->assertEquals((int) $member->ID, (int) $descriptor->RunAsID);
-        // # StubNonDefaultJob::getJobType() returns QUEUED — no override in this path
-        // $this->assertEquals(QueuedJob::QUEUED, $descriptor->JobType);
         # Since the drain spawn (mic's design, 2026-10-15) there is one path: queueAndRun() always
         # queues on IMMEDIATE, whatever the job's own queue, and the drain runs it
         $this->assertEquals(QueuedJob::IMMEDIATE, $descriptor->JobType);
     }
 
-    // public function testSpawnCommandNeverUsesTheFpmBinary(): void  // old name: up to 1.6.0 it also checked the per-job spawn command
     public function testCliPhpBinaryIsTheCurrentBinaryUnderCli(): void
     {
         # PHP_BINARY under fpm-fcgi is the FPM daemon (/usr/sbin/php-fpmX.Y) — spawning with it
@@ -113,7 +110,6 @@ class ImmediateJobRunnerTest extends SapphireTest
      * getNextPendingJob() skips a job that is not due), so what remains is that the job is queued
      * with the requested start time. The assertion that it was not spawned went with the spawn.
      */
-    // public function testFutureStartAfterDoesNotSpawn(): void  // old name: it also asserted that no per-job spawn happened
     public function testFutureStartAfterIsKept(): void
     {
         DBDatetime::set_mock_now('2026-10-12 12:00:00');
@@ -188,7 +184,6 @@ class ImmediateJobRunnerTest extends SapphireTest
         $jobDir = Config::inst()->get(QueuedJobService::class, 'cache_dir');
         if ($jobDir[0] !== '/') {
             # TEMP_PATH: Silverstripe 6 no longer defines TEMP_FOLDER (same value on SS5)
-            // $jobDir = TEMP_FOLDER . '/' . $jobDir;
             $jobDir = TEMP_PATH . '/' . $jobDir;
         }
 

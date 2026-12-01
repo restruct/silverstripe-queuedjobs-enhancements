@@ -45,8 +45,6 @@ class QueueWorkerTest extends SapphireTest
     {
         # sleep 0 and stop-when-empty: a test never waits, and never loops forever.
         # linger 0: without it every one-shot run here would wait out the 2 s default linger
-        // return TestQueueWorker::create(
-        //     array_merge(['sleep' => 0, 'stop-when-empty' => true], $options),
         return TestQueueWorker::create(
             array_merge(['sleep' => 0, 'stop-when-empty' => true, 'linger' => 0], $options),
             function (string $message): void {
@@ -278,7 +276,6 @@ class QueueWorkerTest extends SapphireTest
      * was asked to go away, so the drain wrapper must not start a replacement (mic's decision,
      * 2026-10-15; it was EXIT_MORE_WORK before). The parked job waits for the next dispatch.
      */
-    // public function testOneShotStopSignalExitsMoreWork(): void  // old name: a stop signal returned EXIT_MORE_WORK
     public function testOneShotStopSignalExitsZero(): void
     {
         $job = $this->queue(new StubMultiStepJob('long'));
@@ -289,7 +286,6 @@ class QueueWorkerTest extends SapphireTest
             }
         };
 
-        // $this->assertSame(QueueWorker::EXIT_MORE_WORK, $worker->run());  // old: a stop signal meant "start another runner"
         $this->assertSame(0, $worker->run());
         $this->assertSame(QueuedJob::STATUS_WAIT, $this->jobStatus($job));
     }

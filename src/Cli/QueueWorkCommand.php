@@ -34,7 +34,6 @@ class QueueWorkCommand extends PolyCommand
 {
     protected static string $commandName = 'queuedjobs:work';
 
-    // protected static string $description = 'Run a long-lived queue worker (Laravel queue:work style)';  // old: resident mode, removed in 1.7.0
     protected static string $description = 'Run the due jobs of a queue in series, then exit (started by bin/qje-drain.sh)';
 
     /**
@@ -63,13 +62,10 @@ class QueueWorkCommand extends PolyCommand
             $worker = QueueWorker::create(
                 [
                     'queue' => $input->getOption('queue'),
-                    // 'sleep' => $input->getOption('sleep'),  // old: resident polling mode, removed in 1.7.0
                     'max-time' => $input->getOption('max-time'),
                     'max-jobs' => $input->getOption('max-jobs'),
                     'memory' => $input->getOption('memory'),
-                    // 'job' => $input->getOption('job'),  // old: --job mode of the per-job spawn, removed in 1.7.0
                     # stop-when-empty is not passed on: since 1.7.0 it is the only behaviour
-                    // 'stop-when-empty' => $input->getOption('stop-when-empty'),  // old
                     'linger' => $input->getOption('linger'),
                     'requested' => $input->getOption('requested'),
                 ],
@@ -98,17 +94,13 @@ class QueueWorkCommand extends PolyCommand
 
         return [
             new InputOption('queue', null, InputOption::VALUE_REQUIRED, 'Queue(s) to work, comma separated, highest priority first (immediate, queued, large)', $defaults['queue']),
-            // new InputOption('sleep', null, InputOption::VALUE_REQUIRED, 'Seconds to wait when the queue is empty', $defaults['sleep']),  // old: removed in 1.7.0
             new InputOption('max-time', null, InputOption::VALUE_REQUIRED, 'Exit after this many seconds (0 = no limit)', $defaults['max-time']),
             new InputOption('max-jobs', null, InputOption::VALUE_REQUIRED, 'Exit after this many jobs (0 = no limit)', $defaults['max-jobs']),
             new InputOption('memory', null, InputOption::VALUE_REQUIRED, 'Exit when peak memory reaches this (e.g. 512M; a bare number is MB). Default: the QueuedJobService memory_limit'),
-            // new InputOption('job', null, InputOption::VALUE_REQUIRED, 'Run only this job descriptor (ID, or queuedjob-ID), then exit'),  // old: removed in 1.7.0
-            // new InputOption('stop-when-empty', null, InputOption::VALUE_NONE, 'Exit as soon as the queue is empty'),
             # Still accepted, because bin/qje-drain.sh (and existing crons or scripts) pass it; without it
             # Symfony would reject the command line. It changes nothing.
             new InputOption('stop-when-empty', null, InputOption::VALUE_NONE, 'No effect since 1.7.0: the runner always exits when the queue is empty (accepted for compatibility)'),
             # No default here: an absent option falls back to the QueueWorker.linger config
-            // new InputOption('linger', null, InputOption::VALUE_REQUIRED, 'With --stop-when-empty: seconds to keep looking for new jobs before exiting (default: the QueueWorker.linger config, 2; 0 = exit at once)'),
             new InputOption('linger', null, InputOption::VALUE_REQUIRED, 'Seconds to keep looking for new jobs before exiting when the queue is empty (default: the QueueWorker.linger config, 2; 0 = exit at once)'),
             # The start request lane of the drain spawn (DrainSpawner::requestStart())
             new InputOption('requested', null, InputOption::VALUE_NONE, 'Run only the jobs that asked to start at once (queued with ImmediateJobRunner::queueAndStart()), whatever their queue, instead of --queue'),

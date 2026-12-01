@@ -65,9 +65,6 @@ class CleanupBrokenJobsTaskTest extends SapphireTest
         $task = CleanupBrokenJobsTask::create();
 
         # Capture output
-        // ob_start();
-        // $task->run(null);
-        // $output = ob_get_clean();
         $output = $this->runTask($task);
 
         # Broken jobs should be deleted
@@ -87,9 +84,6 @@ class CleanupBrokenJobsTaskTest extends SapphireTest
     {
         $task = CleanupBrokenJobsTask::create();
 
-        // ob_start();
-        // $task->run(null);
-        // $output = ob_get_clean();
         $output = $this->runTask($task);
 
         $this->assertStringContainsString('No broken jobs found', $output);
@@ -119,9 +113,6 @@ class CleanupBrokenJobsTaskTest extends SapphireTest
 
         $task = CleanupBrokenJobsTask::create();
 
-        // ob_start();
-        // $task->run(null);
-        // ob_get_clean();
         $this->runTask($task);
 
         # All non-broken jobs should still exist

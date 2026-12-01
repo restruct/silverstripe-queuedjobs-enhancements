@@ -43,9 +43,6 @@ class CleanupBrokenJobsTask extends BuildTask
     // there, on class load - and the class manifest loads every class on a flush, so the whole
     // application went down with it. The title is now assigned in the constructor, the
     // description served by getDescription() from the entry-point trait.
-//    protected $title = 'Cleanup Broken Jobs';
-//
-//    protected $description = 'Deletes all queued jobs with status "Broken"';
 
     /**
      * Shared by both majors' getDescription() (see the entry-point trait).

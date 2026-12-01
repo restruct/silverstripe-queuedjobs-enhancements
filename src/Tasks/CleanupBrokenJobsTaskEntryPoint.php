@@ -53,8 +53,6 @@ if (class_exists(PolyOutput::class)) {
                 # HTML formatter (FORMAT_HTML, decorated) HTML-escapes them.
                 // old: OUTPUT_RAW kept console tags out, but it also skips the HTML formatter, so
                 // a title like <script> reached the browser task runner as markup (stored XSS)
-                // # OUTPUT_RAW: job titles are free text and must not be read as console tags
-                // $output->writeln($message, PolyOutput::OUTPUT_RAW);
                 $output->writeln(OutputFormatter::escape($message));
             });
 
@@ -88,7 +86,6 @@ if (class_exists(PolyOutput::class)) {
                 # Job titles are free text: HTML-escaped when the task runs in a browser, where
                 # the task runner's page is HTML; plain on the CLI
                 // old: echoed as is, so a title like <script> ran in the browser (stored XSS)
-                // $this->output($message);
                 $this->output($html ? Convert::raw2xml($message) : $message);
             });
         }

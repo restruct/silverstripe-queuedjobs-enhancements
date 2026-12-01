@@ -22,10 +22,6 @@ class StubDefaultJob extends AbstractQueuedJob implements QueuedJob
     // int 2 here; on SS6 QueuedJobDescriptor.JobType is a validated Varchar, so queueing this stub
     // threw `ValidationException: Must be a string - fieldName: JobType` before any assertion ran.
     // The same defect as ScheduledMethodCall::getJobType(), reproduced in the fixture.
-//    public function getJobType(): int
-//    {
-//        return QueuedJob::QUEUED;
-//    }
 
     public function getJobType(): string
     {

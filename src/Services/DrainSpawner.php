@@ -82,8 +82,6 @@ class DrainSpawner
      * `ProcessJobQueueTask job=.qje-spawn.pending`, which on Silverstripe 5 logs an ERROR (mic's
      * decision, 2026-10-15).
      */
-    // public const MARKER_FILE = '.qje-spawn.pending';  // old: directly in the job folder
-    // public const LOCK_FILE = '.qje-spawn.lock';  // old: directly in the job folder
     public const SPAWN_FOLDER = '.qje-spawn';
 
     public const MARKER_FILE = 'pending';
@@ -168,7 +166,6 @@ class DrainSpawner
         # property default is true, so null only shows up when the config was read from a cache
         # built before this setting existed (seen on SS5: a stale web config cache after a deploy
         # of 1.7.0). Treating that as "off" silently left every immediate job for the cron.
-        // if (!static::config()->get('enabled')) {  // old: a null (stale cache) value also disabled
         if (static::config()->get('enabled') === false) {
             return false;
         }
@@ -409,7 +406,6 @@ class DrainSpawner
             return null;
         }
 
-        // $args = array_merge([$this->bashBinary(), $wrapper, $this->markerPath(), $this->lockPath()], $runner);  // old: the immediate lane only
         $args = array_merge([$this->bashBinary(), $wrapper, $marker, $lock], $runner);
 
         # cd first, in the foreground: the runner's relative paths (none today, but a project's
@@ -463,10 +459,8 @@ class DrainSpawner
         $sakeScript = $frameworkDir . '/bin/sake';
 
         if (file_exists($cliScript)) {
-            // $runner = [$cliScript, 'dev/tasks/QueuedJobsWorkTask', 'queue=immediate', 'stop-when-empty=1'];  // old: the immediate lane only
             $runner = array_merge([$cliScript, 'dev/tasks/QueuedJobsWorkTask'], $taskOptions);
         } elseif (file_exists($sakeScript)) {
-            // $runner = [$sakeScript, 'queuedjobs:work', '--queue=immediate', '--stop-when-empty'];  // old: the immediate lane only
             $runner = array_merge([$sakeScript, 'queuedjobs:work'], $commandOptions);
         } else {
             $this->log(sprintf('Cannot drain: neither cli-script.php nor bin/sake found in %s', $frameworkDir));
@@ -534,13 +528,11 @@ class DrainSpawner
 
     public function markerPath(): string
     {
-        // return ImmediateJobRunner::triggerFolder() . '/' . static::MARKER_FILE;  // old: in the job folder itself
         return $this->spawnFolder() . '/' . static::MARKER_FILE;
     }
 
     public function lockPath(): string
     {
-        // return ImmediateJobRunner::triggerFolder() . '/' . static::LOCK_FILE;  // old: in the job folder itself
         return $this->spawnFolder() . '/' . static::LOCK_FILE;
     }
 
