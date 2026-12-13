@@ -14,6 +14,7 @@ use Restruct\QueuedJobsEnhancements\Tests\Stubs\StubReconnectWorker;
 use Restruct\QueuedJobsEnhancements\Tests\Stubs\StubWorkerHooks;
 use Restruct\QueuedJobsEnhancements\Worker\QueueWorker;
 use RuntimeException;
+use SilverStripe\Control\Email\Email;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Dev\SapphireTest;
@@ -48,8 +49,9 @@ class QueueWorkerReconnectTest extends SapphireTest
         # No time-based parking, and no drain spawn for the jobs queued here
         Config::modify()->set(QueuedJobService::class, 'time_limit', 0);
         Config::modify()->set(DrainSpawner::class, 'enabled', false);
-        # Stall handling mails the job admin; give it an address to mail
-        Config::modify()->set(QueuedJobService::class, 'queued_job_admin_email', 'jobs-admin@example.com');
+        # Stall handling mails the job admin (EmailService reads both keys from Email's config)
+        Config::modify()->set(Email::class, 'queued_job_admin_email', 'jobs-admin@example.com');
+        Config::modify()->set(Email::class, 'admin_email', 'site@example.com');
         # Pin the reconnect settings the assertions are written against, whatever a host sets
         Config::modify()->set(QueueWorker::class, 'reconnect_on_connection_lost', true);
         Config::modify()->set(QueueWorker::class, 'reconnect_attempts', 3);
