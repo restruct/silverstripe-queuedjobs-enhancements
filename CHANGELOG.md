@@ -5,6 +5,8 @@ git tags (1.0.0 to 1.4.0).
 
 ## [Unreleased]
 
+## 1.11.0 (2026-12-13)
+
 ### Added
 
 - The drain runner (`queuedjobs:work`) survives a lost database connection, on by default (#8).
