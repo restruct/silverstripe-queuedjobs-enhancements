@@ -2,8 +2,8 @@
 
 namespace Restruct\QueuedJobsEnhancements\Jobs;
 
+use Restruct\QueuedJobsEnhancements\Services\DatabaseReconnector;
 use SilverStripe\Core\Config\Config;
-use SilverStripe\ORM\DB;
 
 /**
  * Opt-in trait for jobs extending AbstractQueuedJob: lets a long-running job survive a database
@@ -51,8 +51,9 @@ trait ReconnectsAfterDbGoneAway
      */
     public static function is_db_gone_away(\Throwable $e): bool
     {
-        $msg = $e->getMessage();
-        return stripos($msg, 'gone away') !== false || stripos($msg, 'Lost connection to MySQL server') !== false;
+        # One definition for the trait and the QueueWorker's own reconnect (#8); it also looks at the
+        # exceptions $e wraps
+        return DatabaseReconnector::isConnectionLost($e);
     }
 
     /**
@@ -68,11 +69,11 @@ trait ReconnectsAfterDbGoneAway
         }
         for ($attempt = 1; $attempt <= 2; $attempt++) {
             try {
-                # connect() has no default for its parameters: pass the config back in, or it throws
-                # ArgumentCountError
-                DB::get_conn()->connect(DB::getConfig());
-                # the connection object exists even when the server refused it: prove it with a query
-                DB::query('SELECT 1');
+                # connect(DB::getConfig()) and a proving SELECT 1, in DatabaseReconnector since 1.11.0
+                # (connect() has no default for its parameters: pass the config back in, or it throws
+                # ArgumentCountError; the connection object exists even when the server refused it,
+                # hence the query). Through the Injector, so a test can swap in a stub.
+                DatabaseReconnector::singleton()->reconnect();
                 $this->addMessage("Database connection lost ({$e->getMessage()}), reconnected (attempt {$attempt})", 'WARNING');
                 return true;
             } catch (\Throwable $reconnectError) {
