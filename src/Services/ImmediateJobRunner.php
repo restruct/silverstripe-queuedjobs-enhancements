@@ -196,7 +196,8 @@ class ImmediateJobRunner
     public static function triggerFolder(): string
     {
         $method = new \ReflectionMethod(QueuedJobDescriptor::class, 'getJobDir');
-        $method->setAccessible(true);
+        # setAccessible() is a no-op since PHP 8.1 (reflection reaches non-public members without it) and deprecated in PHP 8.5.
+        // $method->setAccessible(true);
 
         return (string) $method->invoke(QueuedJobDescriptor::singleton());
     }

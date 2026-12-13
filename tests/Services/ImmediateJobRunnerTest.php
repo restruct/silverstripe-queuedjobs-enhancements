@@ -95,7 +95,8 @@ class ImmediateJobRunnerTest extends SapphireTest
         # resolver must return it here. That the drain command never carries an fpm daemon path is
         # DrainSpawnerTest's; up to 1.6.0 this test also checked the per-job spawn command.)
         $method = new \ReflectionMethod(ImmediateJobRunner::class, 'resolveCliPhpBinary');
-        $method->setAccessible(true);
+        # setAccessible() is a no-op since PHP 8.1 (reflection reaches non-public members without it) and deprecated in PHP 8.5.
+        // $method->setAccessible(true);
         $binary = $method->invoke(null);
         $this->assertSame(PHP_BINARY, $binary, 'under the cli SAPI the current binary is the right answer');
     }

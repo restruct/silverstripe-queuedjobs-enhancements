@@ -5,6 +5,17 @@ git tags (1.0.0 to 1.4.0).
 
 ## [Unreleased]
 
+## 1.11.1 (2026-12-13)
+
+### Fixed
+
+- **PHP 8.5: no more `setAccessible()` deprecation from the drain runner (`queuedjobs:work`), the
+  immediate job runner and `QueuedJobProfileTask`.** `ReflectionProperty/ReflectionMethod::setAccessible()`
+  has had no effect since PHP 8.1 and is deprecated in PHP 8.5, so on PHP 8.5 every queue run logged
+  a deprecation notice. The three calls are commented out (the module requires PHP ^8.1). The same
+  was done for four such calls in the tests, and CI now has a PHP 8.5 leg on Silverstripe 6 that
+  fails on any PHP deprecation.
+
 ## 1.11.0 (2026-12-13)
 
 ### Added

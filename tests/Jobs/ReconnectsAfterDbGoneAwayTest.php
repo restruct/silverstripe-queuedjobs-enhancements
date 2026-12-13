@@ -49,7 +49,8 @@ class ReconnectsAfterDbGoneAwayTest extends SapphireTest
     {
         $job = new StubReconnectingJob();
         $method = new \ReflectionMethod($job, 'dbReconnectWaitSeconds');
-        $method->setAccessible(true);
+        # setAccessible() is a no-op since PHP 8.1 (reflection reaches non-public members without it) and deprecated in PHP 8.5.
+        // $method->setAccessible(true);
 
         # default when the job class sets nothing
         $this->assertSame(60, $method->invoke($job));

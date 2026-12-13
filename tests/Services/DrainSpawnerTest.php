@@ -285,7 +285,8 @@ class DrainSpawnerTest extends SapphireTest
 
         # The automatic resolution as a web request would run it
         $method = new \ReflectionMethod(ImmediateJobRunner::class, 'resolveCliPhpBinaryFor');
-        $method->setAccessible(true);
+        # setAccessible() is a no-op since PHP 8.1 (reflection reaches non-public members without it) and deprecated in PHP 8.5.
+        // $method->setAccessible(true);
         $fromFpm = $method->invoke(null, 'fpm-fcgi', '/usr/sbin/php-fpm8.3');
         $this->assertFalse(DrainSpawner::isFpmBinary($fromFpm), "under fpm-fcgi it resolved {$fromFpm}");
         $this->assertStringNotContainsString('fpm', $fromFpm);

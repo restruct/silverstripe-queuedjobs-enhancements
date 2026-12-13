@@ -308,7 +308,8 @@ class QueueWorkerTest extends SapphireTest
 
         Config::modify()->set(QueueWorker::class, 'linger', 7);
         $property = new \ReflectionProperty(QueueWorker::class, 'lingerSeconds');
-        $property->setAccessible(true);
+        # setAccessible() is a no-op since PHP 8.1 (reflection reaches non-public members without it) and deprecated in PHP 8.5.
+        // $property->setAccessible(true);
         $this->assertSame(7.0, $property->getValue(QueueWorker::create(['stop-when-empty' => true])));
         # The option wins over the config
         $this->assertSame(0.5, $property->getValue(QueueWorker::create(['stop-when-empty' => true, 'linger' => '0.5'])));

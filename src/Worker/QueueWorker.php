@@ -916,7 +916,8 @@ class QueueWorker
         try {
             $injector = \SilverStripe\Core\Injector\Injector::inst();
             $property = new \ReflectionProperty($injector, 'serviceCache');
-            $property->setAccessible(true);
+            # setAccessible() is a no-op since PHP 8.1 (reflection reaches non-public members without it) and deprecated in PHP 8.5.
+            // $property->setAccessible(true);
             $cache = $property->getValue($injector);
 
             return is_array($cache) && isset($cache[QueuedJobService::class]);
