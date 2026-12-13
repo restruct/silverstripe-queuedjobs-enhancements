@@ -5,6 +5,29 @@ git tags (1.0.0 to 1.4.0).
 
 ## [Unreleased]
 
+### Added
+
+- The drain runner (`queuedjobs:work`) survives a lost database connection, on by default (#8).
+  After "MySQL server has gone away" (2006) or "Lost connection to MySQL server" (2013), for
+  example when the database restarts after OS library updates, it reconnects within a retry
+  budget instead of dying. A job the restart interrupted is handed to upstream's stall handling
+  (`restartStalledJob()`, as the health check does for a stalled job): lock released, restarted as
+  `Waiting` with `ResumeCounts` + 1, or paused once `stall_threshold` is reached, logged and mailed
+  to the job admin. The runner then exits `75` so a fresh runner resumes it. Up to 1.10.0 such a
+  job stayed `Running` and locked until the health check found it, up to an hour later. A lost
+  connection between jobs is restored and the runner carries on. When the database does not come
+  back within the budget, the runner stops with the new exit code `69`
+  (`QueueWorker::EXIT_DATABASE_GONE`).
+  Config on `QueueWorker`: `reconnect_on_connection_lost` (true; false restores the old
+  behaviour), `reconnect_attempts` (6), `reconnect_wait_seconds` (2, doubled before every next
+  attempt) and `reconnect_max_wait_seconds` (60).
+  **What to expect:** the step that was running when the connection dropped runs again when the
+  job is restarted (it may have sent a mail before the failed write). The restart is visible in
+  the job log, the resume count and the "Stalled job" mail. See README §8.
+- `DatabaseReconnector` service: the connection-lost check and the reconnect, shared by the runner
+  and `ReconnectsAfterDbGoneAway`, which now uses it (no change in behaviour, except that the check
+  also looks at wrapped exceptions). A test can register a stub over it.
+
 ## 1.10.0 (2026-11-28)
 
 ### Added
