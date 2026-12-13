@@ -22,6 +22,11 @@ After:
 #   log_file: ''     # append wrapper/runner output here (relative = under TEMP_PATH)
 # Restruct\QueuedJobsEnhancements\Worker\QueueWorker:
 #   linger: 2        # seconds a drain runner keeps looking for new jobs before it exits
+#   # Lost database connection (1.11.0, #8): reconnect, and hand an interrupted job to stall handling
+#   reconnect_on_connection_lost: true
+#   reconnect_attempts: 6
+#   reconnect_wait_seconds: 2         # doubled before every next attempt
+#   reconnect_max_wait_seconds: 60
 Symbiote\QueuedJobs\DataObjects\QueuedJobDescriptor:
   extensions:
     - Restruct\QueuedJobsEnhancements\Extensions\QueuedJobDescriptorDrainExtension

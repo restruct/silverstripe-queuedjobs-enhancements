@@ -558,7 +558,51 @@ jobs, with work possibly left: `max-jobs`, `max-time`, `memory`, or a job parked
 `bin/qje-drain.sh` starts a new runner on `75`. A stop signal (SIGTERM/SIGINT/SIGQUIT) exits `0`:
 the runner was asked to go away, so the wrapper does not replace it; a job it left `Waiting` is run
 by the next dispatch or the cron. The stop-before-the-first-job case is `0` because it
-would stop the same way every time, and `75` would make the wrapper loop.
+would stop the same way every time, and `75` would make the wrapper loop. `69`
+(`QueueWorker::EXIT_DATABASE_GONE`, since 1.11.0) when the database connection was lost and did not
+come back within the retry budget (below); the wrapper treats it as a failed run.
+
+**A lost database connection (since 1.11.0, on by default).** When the database restarts while the
+runner works (for example MariaDB restarted after OS library updates), the next query fails with
+"MySQL server has gone away" (2006), or "Lost connection to MySQL server" (2013) when the restart
+lands during a query. The MySQLi connector does not reconnect on its own. Up to 1.10.0 the runner
+died on it, and a job it was running stayed `Running` and locked until upstream's health check
+restarted it, which can take an hour. Now the runner reconnects, waiting before each attempt
+(2, 4, 8, 16, 32 and 60 seconds with the defaults, about two minutes in all), and then:
+
+- **During a job:** the job is handed to upstream's **stall handling**, exactly as the health
+  check does for a stalled job (`QueuedJobService::restartStalledJob()`): its lock is released, it
+  is restarted (`Waiting`, `ResumeCounts` + 1) while `ResumeCounts` is below `stall_threshold`
+  (3), and paused otherwise; either way it is logged and the job admin gets the "Stalled job" mail.
+  The job log says the connection was lost. The runner then exits with `75`, so a fresh runner
+  (fresh connection, fresh memory) resumes the job at the last step it saved.
+- **Between jobs:** the runner carries on with the next job.
+- **The database does not come back within the budget:** the runner stops with `69` and says so.
+  An interrupted job stays `Running` and is restarted by the health check once the database is
+  back, as before.
+
+**The step that was running when the connection dropped runs again** on restart: it may already
+have done something outside the database (sent a mail, called an API) before the descriptor write
+that failed. That is why the job goes through stall handling instead of being requeued quietly:
+the restart is counted, logged and mailed, and a job that keeps being interrupted ends up `Paused`
+rather than repeating that step without end. A job that must not repeat a step can record its
+progress itself before the side effect, or retry the failed query in place with the
+`ReconnectsAfterDbGoneAway` trait (§13).
+
+```yaml
+Restruct\QueuedJobsEnhancements\Worker\QueueWorker:
+  reconnect_on_connection_lost: true   # false: die on a lost connection, as up to 1.10.0
+  reconnect_attempts: 6                # the retry budget
+  reconnect_wait_seconds: 2            # wait before the first attempt, doubled before every next one
+  reconnect_max_wait_seconds: 60       # cap for a single wait
+```
+
+Only this runner reconnects; upstream's `ProcessJobQueueTask` cron does not. With
+`restruct/silverstripe-admintweaks` installed, its `RetryingMySQLiConnector` retries every
+`connect()` while the server is not accepting connections yet (`retry_budget_cli`, 30 s), so each
+reconnect attempt here can take that long on top of its wait. The two do not overlap: that
+connector never notices a connection that drops during a run, and this runner does not retry a
+connect that fails at boot.
 
 **Between jobs** it resets what a job may change and `runJob()` does not restore: the subsite (as
 `processJobQueue()` does), the Versioned reading mode, the locale and the current user, and it
@@ -785,7 +829,11 @@ class SyncJob extends AbstractQueuedJob
 - The setting is read from the job class (a `private static`, or YAML keyed to the job class), as
   for bounded messages.
 - In a `SapphireTest`, do not run the real reconnect: `DB::getConfig()` there still names the
-  main database, not the temporary test database.
+  main database, not the temporary test database. Since 1.11.0 the reconnect goes through the
+  `DatabaseReconnector` service, so a test can register a stub over it.
+- Since 1.11.0 the drain runner (§8) also recovers on its own when a lost connection ends a job:
+  it reconnects and hands the job to stall handling, which restarts it at its last saved step. The
+  trait is for a job that wants to retry the failed step in place instead, within the same run.
 
 ## Technical
 
@@ -910,7 +958,7 @@ be present, so not a dist install):
 vendor/bin/phpunit vendor/restruct/silverstripe-queuedjobs-enhancements/tests flush=1
 # Silverstripe 6 (PHPUnit 11): the flush is an environment variable
 SS_PHPUNIT_FLUSH=1 vendor/bin/phpunit vendor/restruct/silverstripe-queuedjobs-enhancements/tests
-# expected: OK (150 tests, 470 assertions) on SS5, OK (150 tests, 476 assertions) on SS6
+# expected: OK (168 tests, 530 assertions) on SS5, OK (168 tests, 536 assertions) on SS6
 # (the profiler task's exit codes exist, and are asserted, on SS6 only)
 
 # The drain wrapper, no PHP or database needed (every lock tool available here): the marker and
